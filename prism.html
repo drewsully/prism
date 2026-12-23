@@ -4,7 +4,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
-<meta name="prism-build-revision" content="4b96f68dcb6ffc742fcc2b5802411b2d334cbd692ef1a378bda1550b11074f3f">
+<meta name="prism-build-revision" content="791bb1fa7a7f2cdef62dad0b6441fc5211ae00972f89d8e08f6b6a1b9bc9d485">
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <!-- LINK_PREVIEW:START — build.py copies this block into the sub-1 MB Pages shell. -->
 <title>PRISM</title>
@@ -41,7 +41,7 @@
 <link rel="stylesheet" href="assets/prism-fonts-3RMSYUJM.css">
 <script>(function(){function n(){if(!(window.__prismReady||document.getElementById("__prismBootErr"))){var e=document.createElement("div");e.id="__prismBootErr",e.style.cssText="position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;background:#07080b;color:#e8e8ea;font:14px/1.6 ui-monospace,Menlo,monospace;text-align:center;padding:24px",e.innerHTML='<div>Prism didn’t finish loading.<br><span style="opacity:.65">A dependency or your browser’s storage may have blocked it. Try reloading, or use a recent Chrome/Edge.</span><br><br><button onclick="location.reload()" style="font:inherit;padding:8px 18px;border:1px solid #3a3a42;border-radius:0;background:#14141a;color:inherit;cursor:pointer">Reload</button></div>',(document.body||document.documentElement).appendChild(e)}}addEventListener("error",n),addEventListener("unhandledrejection",n)})();
 </script>
-<link rel="stylesheet" href="assets/prism-style-0-0b8c798a6fdc.css">
+<link rel="stylesheet" href="assets/prism-style-0-1a3ef6e866b2.css">
 <script>(function(){document.documentElement.classList.add("is-booting"),document.addEventListener("DOMContentLoaded",function(){document.body.classList.add("is-booting")}),setTimeout(function(){document.documentElement.classList.remove("is-booting"),document.body&&(document.body.classList.remove("is-booting"),document.body.classList.add("boot-complete"))},800)})();
 </script>
 </head>
@@ -76,10 +76,22 @@
         <button type="button" id="sourceArtwork" role="radio" aria-checked="true" tabindex="0" data-source="artwork">Artwork</button>
         <button type="button" id="sourceLivingForm" role="radio" aria-checked="false" tabindex="-1" data-source="living-form">Living Form</button>
       </div>
-      <button class="btn" id="pick" style="margin-top:0" title="Open an SVG, PNG, JPG, or WebP from disk">
+      <div class="type-row">
+        <input type="text" id="wordInput" placeholder="Type a word" aria-label="Type a word" maxlength="80" autocomplete="off" autocapitalize="off" spellcheck="false" />
+        <button type="button" id="wordFace" aria-haspopup="listbox" aria-expanded="false" title="Choose the font">Geist Black</button>
+      </div>
+      <div id="wordFaces" popover role="listbox" aria-label="Font"></div>
+      <input type="file" id="wordFontFile" accept=".otf,.ttf,.woff" hidden />
+      <div class="source-files">
+      <button class="btn" id="pick" title="Open an SVG, PNG, JPG, or WebP from disk">
         <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M2 4a1 1 0 011-1h3l1.5 1.5H11a1 1 0 011 1v5a1 1 0 01-1 1H3a1 1 0 01-1-1V4z"/></svg>
         Open image…
       </button>
+      <button class="btn ghost" id="sourceAudioLoad" title="Load music — the render reacts to the beat (tune the reaction in Motion)">
+        <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M5 3.5v6.2a1.6 1.6 0 11-1-1.48V3l5-1v5.7a1.6 1.6 0 11-1-1.48V2.2z"/></svg>
+        Load audio…
+      </button>
+      </div>
       <button type="button" class="living-form-browse" id="livingFormBrowse" aria-haspopup="dialog" aria-controls="livingFormDialog" title="Choose a Living Form foreground">
         <img class="living-form-browse-thumb" id="livingFormBrowseThumb" src="./src/forms/thumbnails/provisional-world.webp" width="306" height="184" alt="" />
         <span class="living-form-browse-copy">
@@ -87,10 +99,6 @@
           <span class="living-form-browse-label">Browse Living Forms</span>
         </span>
         <span class="living-form-browse-arrow" aria-hidden="true">›</span>
-      </button>
-      <button class="btn ghost" id="sourceAudioLoad" title="Load music — the render reacts to the beat (tune the reaction in Motion)">
-        <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M5 3.5v6.2a1.6 1.6 0 11-1-1.48V3l5-1v5.7a1.6 1.6 0 11-1-1.48V2.2z"/></svg>
-        Load audio…
       </button>
       <input type="file" id="mAudioFile" accept="audio/*" hidden />
       <span id="mAudioFilename" hidden>No audio loaded</span>
@@ -146,6 +154,48 @@
         </div>
       </dialog>
     </div>
+</div>
+    <div class="tabs" id="tabs" role="tablist" aria-label="Editor sections">
+      <button id="tab-presets" data-tab-trigger="presets" class="active" role="tab" aria-selected="true" aria-controls="editorPanel">Looks</button>
+      <button id="tab-look" data-tab-trigger="look" role="tab" aria-selected="false" aria-controls="editorPanel">Lab</button>
+      <button id="tab-motion" data-tab-trigger="motion" role="tab" aria-selected="false" aria-controls="editorPanel">Motion</button>
+      <button id="tab-output" data-tab-trigger="output" role="tab" aria-selected="false" aria-controls="editorPanel">Export</button>
+    </div>
+
+    <div class="tab-content" id="editorPanel" role="tabpanel" aria-labelledby="tab-presets">
+
+    <!-- =================== LOOK TAB =================== -->
+
+    <!-- Phase B — LOOKS: curated specimen starting points (spec §06). Every
+         Look = an effect + a recipe applied through the normal preset path;
+         the knobs stay live — a Look is a starting point, not a cage. -->
+    <fieldset data-tab="presets" class="looks-hero">
+      <legend>looks gallery</legend>
+      <div class="active-form-badge" id="activeLivingFormBadge" role="status" aria-live="polite" aria-atomic="true" hidden>
+        Living Form · <strong id="activeLivingFormBadgeName">World</strong>
+      </div>
+      <div class="look-tools" aria-label="Look edit history">
+        <div class="look-state-label" id="lookStateLabel"><strong>Signal</strong></div>
+        <div class="look-tool-actions">
+          <button class="btn ghost" id="lookUndo" type="button" disabled aria-label="Undo last edit" title="Undo (⌘Z / Ctrl+Z)">↶</button>
+          <button class="btn ghost" id="lookRedo" type="button" disabled aria-label="Redo last edit" title="Redo (⇧⌘Z / Ctrl+Y)">↷</button>
+          <button class="btn ghost" id="lookRevert" type="button" disabled title="Restore the active Look's authored settings">Revert</button>
+        </div>
+      </div>
+      <div id="looksGrid"></div>
+    </fieldset>
+
+    <!-- Canonical foreground / background tint pickers — route to the right
+         engine knob based on the active material AND bg mode. Lives at the top
+         of the Lab tab so editing a Look's colours is always one obvious move.
+         The per-knob power-user pickers stay in deeper groups below. -->
+    <!-- What matters for the Look you are on. Rows are borrowed from the full
+         set below, so there is one control per setting, never two. -->
+    <fieldset data-tab="look" data-fx="metal" id="quickFieldset">
+      <legend>this look</legend>
+      <div id="quickRows"></div>
+    </fieldset>
+    <div class="toolbar lab-modes">
       <div class="effects" id="effect" role="radiogroup" aria-label="Render mode">
       <!-- Sim category retired Jun 14 2026: the only effect ("Liquid") was a
            CPU softbody sim — nested-loop O(W*H) per frame, poor perf on big
@@ -231,41 +281,8 @@
         </div>
       </div>
     </div>
-  </div>
-    <div class="tabs" id="tabs" role="tablist" aria-label="Editor sections">
-      <button id="tab-presets" data-tab-trigger="presets" class="active" role="tab" aria-selected="true" aria-controls="editorPanel">Looks</button>
-      <button id="tab-look" data-tab-trigger="look" role="tab" aria-selected="false" aria-controls="editorPanel">Lab</button>
-      <button id="tab-motion" data-tab-trigger="motion" role="tab" aria-selected="false" aria-controls="editorPanel">Motion</button>
-      <button id="tab-output" data-tab-trigger="output" role="tab" aria-selected="false" aria-controls="editorPanel">Export</button>
     </div>
-
-    <div class="tab-content" id="editorPanel" role="tabpanel" aria-labelledby="tab-presets">
-
-    <!-- =================== LOOK TAB =================== -->
-
-    <!-- Phase B — LOOKS: curated specimen starting points (spec §06). Every
-         Look = an effect + a recipe applied through the normal preset path;
-         the knobs stay live — a Look is a starting point, not a cage. -->
-    <fieldset data-tab="presets" class="looks-hero">
-      <legend>looks gallery</legend>
-      <div class="active-form-badge" id="activeLivingFormBadge" role="status" aria-live="polite" aria-atomic="true" hidden>
-        Living Form · <strong id="activeLivingFormBadgeName">World</strong>
-      </div>
-      <div class="look-tools" aria-label="Look edit history">
-        <div class="look-state-label" id="lookStateLabel"><strong>Signal</strong></div>
-        <div class="look-tool-actions">
-          <button class="btn ghost" id="lookUndo" type="button" disabled aria-label="Undo last edit" title="Undo (⌘Z / Ctrl+Z)">↶</button>
-          <button class="btn ghost" id="lookRedo" type="button" disabled aria-label="Redo last edit" title="Redo (⇧⌘Z / Ctrl+Y)">↷</button>
-          <button class="btn ghost" id="lookRevert" type="button" disabled title="Restore the active Look's authored settings">Revert</button>
-        </div>
-      </div>
-      <div id="looksGrid"></div>
-    </fieldset>
-
-    <!-- Canonical foreground / background tint pickers — route to the right
-         engine knob based on the active material AND bg mode. Lives at the top
-         of the Lab tab so editing a Look's colours is always one obvious move.
-         The per-knob power-user pickers stay in deeper groups below. -->
+    <button type="button" class="btn ghost" id="allControls" data-tab="look" aria-expanded="false">All controls</button>
     <fieldset data-tab="look" data-fx="metal" id="fgBgTintFieldset">
       <legend>foreground / background tint</legend>
       <div class="two">
@@ -371,6 +388,28 @@
     <!-- ── Mesh network render controls (Lab tab) ── -->
     <fieldset data-fx="network" data-tab="look">
       <legend>mesh network</legend>
+      <div class="group" id="placeGroup">
+        <div class="group-title">Place</div>
+        <div class="pick-row"><label for="mPlaceSet">place</label>
+        <select id="mPlaceSet" title="Where the object stands"><option value="none">None</option><optgroup label="Digital"><option value="grid">Grid</option><option value="land">Landscape</option><option value="beams">Beams</option></optgroup><optgroup label="Real"><option value="ring">Light ring</option><option value="daylight">Sunlit room</option><option value="pool">Pool</option></optgroup></select></div>
+        <div class="pick-row"><label for="mPlaceObject">shape</label>
+        <select id="mPlaceObject" title="What stands in the place: your artwork, or a form the song sculpts"><option value="mark">Your artwork</option><option value="form">Sound form</option></select></div>
+        <div class="inline-color"><label for="mPlaceColor">light color</label><input type="color" id="mPlaceColor" value="#a884ff" /></div>
+        <label>light</label>
+        <input type="range" id="mPlaceWallLight" min="0" max="3" step="0.02" value="1" title="How strong the light in the place is" />
+        <label>exposure</label>
+        <input type="range" id="mPlaceLight" min="0.2" max="2.5" step="0.02" value="1" title="Overall brightness of the picture" />
+        <label>floor shine</label>
+        <input type="range" id="mPlaceWet" min="0" max="1" step="0.02" value="0.85" title="How much the floor reflects" />
+        <label>ring size</label>
+        <input type="range" id="mPlaceGap" min="0.4" max="4" step="0.05" value="1.7" title="How far the ring stands from the object" />
+        <label>beat</label>
+        <input type="range" id="mPlaceKick" min="0" max="2" step="0.02" value="1" title="How hard each kick moves the light" />
+        <label>room sound</label>
+        <input type="range" id="mPlaceSound" min="0" max="1" step="0.02" value="0" title="How much the song sounds as if it is playing in this place. Goes into the video too." />
+        <label>glaze to metal</label>
+        <input type="range" id="mPlaceFace" min="0" max="1" step="0.02" value="0.16" title="Finish of the object in this place" />
+      </div>
       <div class="group">
         <div class="group-title">Network</div>
         <label for="mNetMode">connection mode</label>
@@ -456,6 +495,7 @@
         <button type="button" data-bg="bigsur"       class="bg-chip">big sur</button>
         <button type="button" data-bg="mesh"         class="bg-chip">plexus</button>
         <button type="button" data-bg="particles"    class="bg-chip">particles</button>
+        <button type="button" data-bg="place"        class="bg-chip">place</button>
         <button type="button" data-bg="solid"        class="bg-chip">solid</button>
       </div>
       <details class="lab-section" open data-sec="foreground">
@@ -954,6 +994,7 @@
         <select id="mBgMode" title="Animated scene behind the content. Off preserves the null-bg baseline." style="display:none">
           <option value="off">off</option>
           <option value="solid">solid color</option>
+          <option value="place">place</option>
           <option value="studiodrift" selected>studio drift</option>
           <option value="mesh">neural mesh</option>
           <option value="particles">particle drift</option>
@@ -1474,6 +1515,10 @@
         <input type="range" id="mTilt" min="-45" max="45" step="1" value="0" title="Pitch the camera up/down around the scene" />
         <label>camera azimuth (°)</label>
         <input type="range" id="mCameraAzimuth" min="-180" max="180" step="1" value="0" title="Orbit the camera left/right around the subject. Stored by Looks so each preset can own a reproducible angle." />
+        <label>camera swing (°)</label>
+        <input type="range" id="mSwing" min="0" max="40" step="1" value="0" title="The camera drifts this far to each side and back" />
+        <label>swing time (s)</label>
+        <input type="range" id="mSwingSeconds" min="4" max="40" step="0.02" value="16" title="How long one swing there and back takes" />
         <label>lens / field of view (°)</label>
         <input type="range" id="mCameraFov" min="18" max="60" step="1" value="28" title="Camera field of view. Low values flatten perspective like a long product lens; high values exaggerate depth." />
         <label>frame padding</label>
@@ -1864,8 +1909,8 @@
 
     <!-- Phase A — the pro 3D recorder lives where exports live (visible only
          while a 3D effect is active, same data-fx idiom as the Motion tab). -->
-<fieldset data-fx="metal network" data-tab="output">
-      <legend>render (3D)</legend>
+<fieldset data-fx="metal network halftone bayer stipple ascii atkinson floyd" data-tab="output">
+      <legend>video</legend>
       <div class="group">
         <div class="group-title">Output</div>
         <label>mode</label>
@@ -1933,7 +1978,7 @@
         <svg viewBox="0 0 14 14" fill="currentColor"><circle cx="7" cy="7" r="3.5"/></svg>
         Record WebM (5s)
       </button>
-      <button class="btn ghost" id="loopRec" title="Record one perfect loop of the animation">
+      <button class="btn ghost" id="loopRec" title="Save one perfect loop of the animation as an MP4">
         <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M2 6a5 5 0 0110 0M12 8a5 5 0 01-10 0"/><path d="M10 4l2 2-2 2M4 10l-2-2 2-2"/></svg>
         Loop Record
       </button>
@@ -2018,8 +2063,8 @@
     <p class="mg-browser">Edit on desktop</p>
 </div>
 
-<script>globalThis.__prismFeatureWorkerURL="assets/prism-feature-worker-RM2ORCX4.js";
-</script><script type="module" src="assets/prism-6W3XUEYY.js"></script>
+<script>globalThis.__prismFeatureWorkerURL="assets/prism-feature-worker-KM6U7OJP.js",globalThis.__prismPuffWorkerURL="assets/prism-puff-worker-AYVEBHA7.js";
+</script><script type="module" src="assets/prism-VJ6SS7HD.js"></script>
 
 
 
